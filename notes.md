@@ -27,3 +27,10 @@
 - Fig 1 saved: figures/fig01_samples_per_class.png (6 random images per class, seed 42). After exclusion: Normal 5,118, Over Ext 371, Under Ext 153, Layer Shift 99, Warping 38 = 5,779.
 - Each recording has a distinct view AND overlay style: DS_10hBN_1 = wide grid view + red arrow + small box; bad_printing = nozzle close-up + temperature text + large dashed rectangle; Test 20_11_28 = dashed circle. Overlays are a "recording fingerprint", which strengthens the confounding risk. Overlay removal/masking is essential in Stage 2.
 - Defects are visually subtle within a recording (Normal vs Under Ext vs Layer Shift look similar), which justifies quantitative texture/thermal features.
+
+## Oct 27, 2026: Stage 2 preprocessing (part 1)
+- Overlay detection by colour frequency (grey/white/black/red pixels across 300 frames per recording) was tested and REJECTED: the camera palette shows the hottest areas as near-white (same as the overlay text), black dashes resemble the coldest colour, and nozzle edges move. Masks either missed overlays or flagged real hot spots. Fig saved: figures/fig02_overlay_maps.png
+- Median filter test (3x3, 5x5, 7x7): 5x5 chosen. It removes the dashed lines, circle, and "1" marker while keeping print structure. 7x7 too blurry. Limitation: slight softening of fine texture (applied equally to all classes). 
+- Overlay masks defined from coordinate maps: DS_10hBN_1 arrowhead (x 50-72, y 68-90), bad_printing temperature text (x 0-52, y 64-124), Test 20_11_28_23 none. Inside each box: pixels overlay-coloured in >20% of frames, dilated 2 px. Coverage: 0.6%, 4.2%, 0%.
+- Cleaning = cv2.inpaint (Telea, radius 3) on the mask, then 5x5 median filter. Fig saved: figures/fig03_overlay_cleaning.png. Masks saved: results/overlay_masks.npz
+- Result: >95% of overlays removed. Minor residuals: faint arrow-shaft trace (DS), faint "1" trace (Test), smooth/wavy inpainted area (bad_printing). Inpainted area is recording-specific, which adds to the confounding risk -> test in Stage 4.
