@@ -1,3 +1,5 @@
+> **End of every session:** in Terminal run
+> `cd ~/DIP_Project` → `git add .` → `git commit -m "what I did"` → `git push`
 # Project log
 
 ## Oct 27, 2026: Setup and dataset
