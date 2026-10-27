@@ -36,3 +36,10 @@
 - Result: >95% of overlays removed. Minor residuals: faint arrow-shaft trace (DS), faint "1" trace (Test), smooth/wavy inpainted area (bad_printing). Inpainted area is recording-specific, which adds to the confounding risk -> test in Stage 4.
 - Preprocessing applied to all 5,779 images in about 7 s: inpaint + median 5x5 -> greyscale -> CLAHE. Saved to data/processed/images_preprocessed.npz (240 MB; arrays "gray" and "clahe") with index data/processed/processed_index.csv (row k = image k). Not on GitHub (data/ is ignored); the notebook recreates it in about a minute.
 - Fig 6 (figures/fig06_preprocessing_pipeline.png): pipeline on one example per class. Shows each class mostly comes from one recording, and Under Ext vs Layer Shift look nearly identical within bad_printing.
+
+## Oct 27, 2026: Stage 3 feature extraction
+- 27 features per image (results/features.csv, 5,779 x 31): heat on greyscale (mean, std, p05, p95, hot_fraction >200, cold_fraction <50, largest_hot_area); GLCM on CLAHE (32 levels, d=1,3, 4 angles averaged: contrast, homogeneity, energy, correlation); uniform LBP P=8 R=1 (10 bins); edges on CLAHE (Canny 50/150 density, mean Sobel gradient). About 13 s total.
+- Class averages (all recordings): Normal/Over Ext look very different from Under/LayerShift/Warping, but this mirrors the recordings (DS_10hBN_1 grid view vs nozzle close-ups).
+- Fig 7 (figures/fig07_class_comparison.png): box plots, all recordings vs within bad_printing (only recording with all 5 classes; Warping n=6 there). Within one recording, boxes overlap heavily; only modest shifts.
+- Fig 8 (figures/fig08_feature_effect_sizes.png, results/feature_effect_sizes.csv): Kruskal-Wallis effect size eps2. Intensity features roughly halve within bad_printing (confounded with recording). Texture/edge features hold up or increase (GLCM contrast 0.098 -> 0.139, edge density 0.076 -> 0.108, gradient 0.066 -> 0.100), so they carry real defect-related signal. All effects small-moderate (max ~0.14). lbp_2/3/6 ~0 within. P-values optimistic (consecutive frames not independent); report effect sizes.
+- Stage 3 done = fallback classical comparison study complete.
