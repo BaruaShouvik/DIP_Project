@@ -51,3 +51,10 @@
 - Confound test: features predict the RECORDING with accuracy 0.999. Within bad_printing (4 classes, no Warping): macro-F1 RF 0.289, SVM 0.314 vs baseline 0.179 (balanced acc 0.29/0.34, chance 0.25). 737 of 804 SVM Normal->Warping false alarms (92%) from Test recording = model learned camera setup.
 - Conclusion: small real defect signal in texture/edge features, but performance largely driven by recording-specific factors and inflated by near-duplicate frames.
 
+
+## Oct 27, 2026: Optional CNN comparison
+- Restore point before CNN: git tag "classical-complete" (commit 36ddffd), pushed to GitHub.
+- PyTorch 2.14.1 on Apple GPU (mps). Pretrained ResNet18 (ImageNet) as FROZEN feature extractor: preprocessed greyscale -> 3 channels -> 224x224 -> ImageNet normalization -> 512 features. 12 s for all images. results/cnn_features.npz
+- Identical evaluation to Stage 4 (same block split, RF/SVM, confound tests). results/classical_vs_cnn.csv, Fig 11.
+- Macro-F1 classical vs CNN: leaky RF 0.618 vs 0.684; fair RF 0.364 vs 0.435; fair SVM 0.322 vs 0.438; recording 0.998 vs 1.000; within bad_printing RF 0.289 vs 0.423, SVM 0.314 vs 0.424.
+- Conclusion: CNN features better in every fair test, biggest gain within one recording (more real defect info). But equally confounded (recording 1.000) and equally inflated by leakage (~0.25). Dataset limits set the main ceiling. Caveats: not fine-tuned; single CV run per setting.
