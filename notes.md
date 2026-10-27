@@ -43,3 +43,11 @@
 - Fig 7 (figures/fig07_class_comparison.png): box plots, all recordings vs within bad_printing (only recording with all 5 classes; Warping n=6 there). Within one recording, boxes overlap heavily; only modest shifts.
 - Fig 8 (figures/fig08_feature_effect_sizes.png, results/feature_effect_sizes.csv): Kruskal-Wallis effect size eps2. Intensity features roughly halve within bad_printing (confounded with recording). Texture/edge features hold up or increase (GLCM contrast 0.098 -> 0.139, edge density 0.076 -> 0.108, gradient 0.066 -> 0.100), so they carry real defect-related signal. All effects small-moderate (max ~0.14). lbp_2/3/6 ~0 within. P-values optimistic (consecutive frames not independent); report effect sizes.
 - Stage 3 done = fallback classical comparison study complete.
+
+## Oct 27, 2026: Stage 4 classification
+- Blocks for leakage-safe split: segments break on recording/class change or frame gap >5; blocks of <=20 frames. 434 segments, 610 blocks. Defect episodes are very short (avg frames per segment: Normal ~23, Under ~8, LayerSh ~4, Over ~2.4, Warping ~1.8), i.e. defects are mostly 1-3 frame moments between near-identical Normal frames -> fuzzy labels, accuracy ceiling.
+- 5-fold CV, class_weight balanced. Macro-F1: baseline 0.188; RF random split 0.618 vs block split 0.364; SVM random 0.388 vs block 0.322. Leakage inflates RF by ~0.25 (~70%). Accuracy misleading (baseline 0.886). results/classification_summary.csv
+- Fig 9 (confusion matrices): RF sends most defects to Normal (Over 50%, LayerSh 43%, Warp 71%); Under and LayerSh confused with each other; SVM catches more defects but many false alarms (16% of Normal -> Warping). Warping F1 0.06-0.08.
+- Confound test: features predict the RECORDING with accuracy 0.999. Within bad_printing (4 classes, no Warping): macro-F1 RF 0.289, SVM 0.314 vs baseline 0.179 (balanced acc 0.29/0.34, chance 0.25). 737 of 804 SVM Normal->Warping false alarms (92%) from Test recording = model learned camera setup.
+- Conclusion: small real defect signal in texture/edge features, but performance largely driven by recording-specific factors and inflated by near-duplicate frames.
+
