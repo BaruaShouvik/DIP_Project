@@ -88,3 +88,12 @@
 - Per-seed: rare-class recall and balanced acc UP and accuracy DOWN in all 3 seeds for every imbalance-aware loss; SmallCNN macro-F1 DOWN in all 3 seeds; ResNet macro-F1 differences within seed variation.
 - New: WCE stabilises ResNet (macro-F1 SD 0.059 -> 0.012; CE warping recall very seed-dependent).
 - FINAL: hypothesis partially supported (recall + stability yes; macro-F1 no; accuracy cost 8-37 pts, not <=2). All proposal items (A1-A3) complete.
+
+
+## Oct 28, 2026: Extension - temporal input + seed ensemble (exploratory, not in proposal)
+- Temporal input: ResNet-18 with 3 channels = frame t-3, t, t+3 from the same recording (K=3 fixed in advance), same folds/settings. Neighbour frames are input only; a few may come from adjacent blocks (minor limitation).
+- Seed 0: CE 0.483 -> 0.538 macro-F1 (CI [-0.00, +0.12]); WCE 0.472 -> 0.488 (CI [-0.02, +0.05]), WCE accuracy reliably up +0.03 (CI [+0.01, +0.05]).
+- Seed ensemble (avg of 3 seeds' probabilities, single frame): CE 0.518, WCE 0.489 macro-F1; WCE best balanced acc 0.697.
+- Confirmation, temporal CE seeds 0-2: macro-F1 0.513 +/- 0.022 vs single 0.477 +/- 0.059; per-seed diff +0.055, +0.078, -0.027 -> gain NOT consistent. More stable (SD 0.059 -> 0.022). LayerSh recall up in all 3 seeds (+0.01/+0.06/+0.08). Warping recall 0.237 in all seeds.
+- Conclusion: promising future-work direction, report as exploratory extension, not a main result. results/extension_temporal_ensemble.csv, extension_temporal_3seeds.csv
+
