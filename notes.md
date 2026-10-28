@@ -58,3 +58,14 @@
 - Identical evaluation to Stage 4 (same block split, RF/SVM, confound tests). results/classical_vs_cnn.csv, Fig 11.
 - Macro-F1 classical vs CNN: leaky RF 0.618 vs 0.684; fair RF 0.364 vs 0.435; fair SVM 0.322 vs 0.438; recording 0.998 vs 1.000; within bad_printing RF 0.289 vs 0.423, SVM 0.314 vs 0.424.
 - Conclusion: CNN features better in every fair test, biggest gain within one recording (more real defect info). But equally confounded (recording 1.000) and equally inflated by leakage (~0.25). Dataset limits set the main ceiling. Caveats: not fine-tuned; single CV run per setting.
+
+
+## Oct 27, 2026: Stage 5 CNN training (proposal A2), seed 0
+- 2 models x 4 losses (CE, weighted CE, focal g=1, g=2), same 5 block folds as Stage 4; validation = 1/6 of training folds by block; Adam (SmallCNN lr 1e-3 @128px, ResNet-18 lr 1e-4 @224px, ImageNet-pretrained, fully fine-tuned); early stopping patience 4, max 20 epochs; train-only augmentation (shift +/-8 px, brightness x0.9-1.1). SmallCNN 21 min, ResNet-18 86 min on M4 (mps). results/cnn_runs/, results/cnn_results_seed0.csv
+- Focal gamma chosen by mean val F1: g=2 for both models.
+- Macro-F1: SmallCNN CE 0.322 / WCE 0.294 / focal 0.275; ResNet CE 0.483 / WCE 0.472 / focal 0.434. Balanced acc ResNet CE 0.466 -> WCE 0.684.
+- Rare-class recall up strongly with imbalance-aware losses (ResNet Warping 0.13 -> 0.66-0.68; LayerSh 0.39 -> 0.47-0.49; SmallCNN Warping 0.00 -> 0.61-0.79). Accuracy cost: ResNet 8.6-11 pts, SmallCNN 33-38 pts (hypothesis said <=2).
+- Hypothesis: recall part SUPPORTED, macro-F1 part NOT supported, accuracy-cost part NOT supported. Lightweight CNN NOT competitive with ResNet-18.
+- Best model overall: fine-tuned ResNet-18 CE 0.483 > frozen ResNet-18 0.44 > classical RF 0.36 > baseline 0.19. Caution: may partly use recording shortcut -> check with Grad-CAM.
+- To do: bootstrap CIs, extra seeds, balanced re-test, overlay ablation, Grad-CAM.
+
