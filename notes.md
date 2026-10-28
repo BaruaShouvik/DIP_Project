@@ -69,3 +69,22 @@
 - Best model overall: fine-tuned ResNet-18 CE 0.483 > frozen ResNet-18 0.44 > classical RF 0.36 > baseline 0.19. Caution: may partly use recording shortcut -> check with Grad-CAM.
 - To do: bootstrap CIs, extra seeds, balanced re-test, overlay ablation, Grad-CAM.
 
+
+## Oct 27, 2026: Stage 6 evaluation (proposal A3)
+- 95% CIs by BLOCK bootstrap (1000 resamples; frames not independent). results/cnn_confidence_intervals.csv, cnn_differences_vs_ce.csv
+- Hypothesis test (imbalance-aware minus CE): Warping recall reliably higher in all 4 cases (e.g. ResNet WCE [+0.29, +0.75]); LayerSh recall reliable only for SmallCNN focal [+0.06, +0.63]; macro-F1 no reliable gain (all CIs cross 0); accuracy reliably lower by >=6 pts (ResNet WCE [-0.11, -0.06]). -> Hypothesis PARTIALLY supported (recall yes; macro-F1 and <=2-pt accuracy cost no).
+- Wide CIs, e.g. ResNet focal Warping recall 0.68 [0.43, 0.89] (only 38 images).
+- Balanced re-test (38 per class, 1000 draws): best ResNet WCE 0.683 accuracy vs published ~97% [5]. Ranking flips: CE best on natural accuracy (0.889) but worst on balanced (0.466). results/cnn_balanced_retest.csv
+- Fig 12: ResNet CE sends 68% of Warping to Normal; WCE puts 66% on diagonal, Over/Under 0.73; Normal 0.95 -> 0.82. Under vs LayerSh still confused (0.28).
+- Overlay ablation (ResNet CE, unmasked raw greyscale): no reliable difference (macro-F1 0.483 vs 0.489, CI [-0.05, +0.05]). Overlay shortcut ruled out; masked results stay the headline. results/overlay_ablation.csv
+- Grad-CAM (Fig 13, ResNet WCE fold 0): mostly focuses on nozzle tip / fresh bead (physically meaningful); some decisions use background (bed reflection, corners). Errors follow the recording's typical class (bad_printing -> Under, DS_10hBN_1 -> Over, Test -> Normal) = recording confound inside the CNN. Limitation: 7x7 CAM resolution.
+- Remaining: multi-seed runs (seeds 1, 2) running overnight.
+
+
+## Oct 28, 2026: Multi-seed runs (proposal complete)
+- Seeds 1, 2 for all 6 configs (2 models x CE/WCE/focal g2); same folds. Note: Mac slept 02:28-10:34 (lid/sleep), resumed automatically; total wall time ~11 h. results/cnn_results_3seeds.csv
+- Mean +/- SD macro-F1: SmallCNN CE 0.315+/-0.009, WCE 0.285+/-0.019, focal 0.274+/-0.002; ResNet CE 0.477+/-0.059, WCE 0.466+/-0.012, focal 0.445+/-0.020.
+- Warping recall: SmallCNN 0.00 -> 0.61/0.68; ResNet 0.15+/-0.13 -> 0.63/0.59. LayerSh: SmallCNN 0.01 -> 0.23/0.30; ResNet 0.36 -> 0.50/0.49. Accuracy: SmallCNN 0.85 -> 0.52/0.48; ResNet 0.88 -> 0.80/0.78.
+- Per-seed: rare-class recall and balanced acc UP and accuracy DOWN in all 3 seeds for every imbalance-aware loss; SmallCNN macro-F1 DOWN in all 3 seeds; ResNet macro-F1 differences within seed variation.
+- New: WCE stabilises ResNet (macro-F1 SD 0.059 -> 0.012; CE warping recall very seed-dependent).
+- FINAL: hypothesis partially supported (recall + stability yes; macro-F1 no; accuracy cost 8-37 pts, not <=2). All proposal items (A1-A3) complete.
