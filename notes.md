@@ -97,3 +97,14 @@
 - Confirmation, temporal CE seeds 0-2: macro-F1 0.513 +/- 0.022 vs single 0.477 +/- 0.059; per-seed diff +0.055, +0.078, -0.027 -> gain NOT consistent. More stable (SD 0.059 -> 0.022). LayerSh recall up in all 3 seeds (+0.01/+0.06/+0.08). Warping recall 0.237 in all seeds.
 - Conclusion: promising future-work direction, report as exploratory extension, not a main result. results/extension_temporal_ensemble.csv, extension_temporal_3seeds.csv
 
+
+## Nov 3, 2026: Extension - prediction smoothing + threshold tuning (no training)
+- Notebook 08_improve.ipynb. Reuses saved test predictions of ResNet-18 CE and WCE, seeds 0-2. results/extension_smoothing_tuning.csv
+- Smoothing: average class probabilities over a centred 5-frame window (fixed in advance) within continuous video stretches (same recording, frame gap <=5; labels never used).
+  - WCE: macro-F1 0.466 -> 0.494 +/- 0.008, balanced acc 0.669 -> 0.707, accuracy 0.799 -> 0.807, Warping recall 0.632 -> 0.693. Gain in ALL 3 seeds (+0.024, +0.027, +0.033). Removes isolated false alarms.
+  - CE: macro-F1 0.477 -> 0.448, worse in all 3 seeds; Warping recall 0.149 -> 0.088. Short (1-3 frame) defect detections get averaged away.
+- Threshold tuning: one log-bias per defect class, coordinate search maximizing macro-F1, learned on the OTHER 4 folds only (cross-fitting), applied to the held-out fold.
+  - CE tuned 0.490 (+0.027, +0.023, -0.011); WCE tuned 0.487 (+0.049, +0.020, -0.005): small, inconsistent. Moves both models to the middle (CE more detections, WCE fewer false alarms).
+  - Smoothed + tuned: CE 0.486, WCE 0.483: no better than WCE smoothed alone.
+- Best overall single-frame result: ResNet-18 + weighted CE + 5-frame smoothing (macro-F1 0.494, balanced acc 0.707, Warping recall 0.693). Report as an extension, not the main result.
+
