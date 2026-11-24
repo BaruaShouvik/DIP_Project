@@ -1,0 +1,9 @@
+,random split,leak-free (report)
+accuracy,0.941,0.889
+macro_F1,0.743,0.483
+balanced_acc,0.724,0.466
+recall Normal Print,0.968,0.952
+recall Over Extrusion,0.722,0.415
+recall Under Extrusion,0.863,0.438
+recall Layer Shifting,0.697,0.394
+recall Warping,0.368,0.132
