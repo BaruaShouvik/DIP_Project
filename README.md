@@ -149,9 +149,9 @@ outputs of the earlier ones.
 | 03 | `03_features` | 27 hand-crafted features (heat, GLCM, LBP, edges) and their effect sizes | `results/features.csv`, `results/feature_effect_sizes.csv`, `fig07`–`fig08` | 2–5 min |
 | 04 | `04_classify` | Leak-free blocks; Random Forest and SVM; leakage and recording-confound tests | `results/features_with_groups.csv`, `results/classification_*.csv`, `fig09`–`fig10` | 2–5 min |
 | 05 | `05_cnn` | Frozen ImageNet ResNet-18 features + Random Forest / SVM | `results/cnn_features.npz`, `results/classical_vs_cnn.csv`, `fig11` | 5 min |
-| 06 | `06_train_cnn` | Trains SmallCNN and ResNet-18 with CE, WCE and focal loss (3 seeds × 5 folds); random-split reproduction; overlay ablation; temporal input; Grad-CAM | `results/cnn_folds.csv`, `results/cnn_runs/*.npz`, `results/reproduction_random_vs_leakfree.csv`, `fig13` | **many hours** |
-| 07 | `07_evaluate` | Pools the predictions, 3-seed summary, bootstrap CIs, balanced re-test, ablation | `results/cnn_results_*.csv`, `results/cnn_confidence_intervals.csv`, `results/cnn_differences_vs_ce.csv`, `results/cnn_balanced_retest.csv`, `results/overlay_ablation.csv`, `fig12` | 2–5 min |
-| 08 | `08_improve` | Exploratory extensions: seed ensemble, temporal context, smoothing, threshold tuning | `results/extension_*.csv` | 2–5 min |
+| 06 | `06_train_cnn` | Trains SmallCNN and ResNet-18 with CE, WCE and focal loss (3 seeds × 5 folds); random-split reproduction; overlay ablation; Grad-CAM; temporal input and seed ensemble | `results/cnn_folds.csv`, `results/cnn_runs/*.npz`, `results/cnn_results_seed0.csv`, `results/reproduction_random_vs_leakfree.csv`, `results/overlay_ablation.csv`, `results/extension_temporal_ensemble.csv`, `results/extension_temporal_3seeds.csv`, `fig13` | **many hours** (about 15 min if all runs are already saved) |
+| 07 | `07_evaluate` | Pools the predictions of the five folds, bootstrap CIs and paired differences against CE, balanced re-test, 3-seed summary | `results/cnn_confidence_intervals.csv`, `results/cnn_differences_vs_ce.csv`, `results/cnn_balanced_retest.csv`, `results/cnn_results_3seeds.csv`, `fig12` | 2–5 min |
+| 08 | `08_improve` | Exploratory extensions on the saved predictions: five-frame smoothing and cross-fitted threshold tuning; prints the values of the report's Table IV | `results/extension_smoothing_tuning.csv` | 2–5 min |
 
 \*Approximate times on an Apple M4.
 
@@ -161,9 +161,13 @@ outputs of the earlier ones.
   All runs together take many hours, so run it overnight with the computer kept awake
   (on macOS: `caffeinate -dimsu` in a separate Terminal window).
 - Every finished fold is saved at once to `results/cnn_runs/<model>__<loss>__s<seed>__f<fold>.npz`,
-  and finished folds are **skipped** when the notebook is run again. So an interrupted run can be
-  resumed, and **because the saved predictions are included in this repository, notebook 06 skips
-  training and notebooks 07–08 reproduce the reported tables directly.**
+  and finished folds are **skipped** when the notebook is run again, so an interrupted run can be
+  resumed. Because all 130 runs are included in this repository, *Run All* skips the training runs;
+  it still needs the preprocessed images from notebook 02, and it still does a one-epoch timing test
+  and retrains one ResNet-18 on fold 0 for the Grad-CAM figure (about 15 min in total).
+- **Quick check without the dataset:** notebooks 07 and 08 read only `results/` (the saved
+  predictions and `cnn_folds.csv`), so they reproduce the reported tables without downloading the
+  images or training anything.
 - To retrain everything from scratch, delete (or rename) the folder `results/cnn_runs/` first.
 - Without a GPU, training on a CPU is possible but very slow.
 
