@@ -1,0 +1,27 @@
+# Conda environment for the DIP project (tested on macOS 26, Apple M4, Python 3.11.18).
+# Create it with:   conda env create -f environment.yml
+# Then activate:    conda activate dip
+#
+# Versions are pinned to the ones used for the reported results.
+# PyTorch picks the right build for your machine (Apple GPU "mps", NVIDIA "cuda" or CPU).
+name: dip
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==2.4.6
+      - pandas==3.1.0
+      - scipy==1.17.1
+      - matplotlib==3.11.2
+      - seaborn==0.13.2
+      - opencv-python==5.0.0.93
+      - scikit-image==0.26.0
+      - scikit-learn==1.9.1
+      - torch==2.14.1
+      - torchvision==0.29.1
+      - pillow==13.0.0
+      - tqdm==4.70.1
+      - ipykernel==7.4.0
+      - jupyterlab          # only needed if you do not use VS Code to run the notebooks
